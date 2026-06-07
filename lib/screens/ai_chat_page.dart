@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_database/firebase_database.dart';
-import 'package:google_generative_ai/google_generative_ai.dart'; // Gemini package-ஐ import செய்யவும்
+import 'package:google_generative_ai/google_generative_ai.dart';
 
 class AIChatPage extends StatefulWidget {
   const AIChatPage({super.key});
@@ -14,10 +14,8 @@ class _AIChatPageState extends State<AIChatPage> {
       "I am your Gemini-powered Smart Water Tank Assistant! Ask me anything about your tank.";
   bool isLoading = false;
 
-  // ⚠️ உங்கள் உண்மையான Gemini API Key-ஐ இங்கே உள்ளிடவும்
   final String _geminiApiKey = "";
 
-  // Gemini & Firebase இணைந்த புதிய Logic
   void askGemini() async {
     final userQuery = controller.text.trim();
     if (userQuery.isEmpty) return;
@@ -28,7 +26,6 @@ class _AIChatPageState extends State<AIChatPage> {
     });
 
     try {
-      // 1. Firebase-ல் இருந்து அண்மைக்கால (Latest) தரவுகளைப் பெறுதல்
       final snapshot = await FirebaseDatabase.instance.ref('SensorData').get();
       String databaseContext =
           "No real-time sensor data available at the moment.";
@@ -45,7 +42,6 @@ class _AIChatPageState extends State<AIChatPage> {
         double flow2 =
             double.tryParse(sensor['flow_sensor2'].toString()) ?? 0.0;
 
-        // Gemini-க்கு புரியும் வகையில் தரவுகளை Text Context-ஆக மாற்றுதல்
         databaseContext =
             """
         Current Live Water Tank Sensor Data:
@@ -56,13 +52,11 @@ class _AIChatPageState extends State<AIChatPage> {
         """;
       }
 
-      // 2. Gemini Model-ஐ தயார் செய்தல் (gemini-1.5-flash வேகமான பதிலுக்கு சிறந்தது)
       final model = GenerativeModel(
         model: 'gemini-3.5-flash',
         apiKey: _geminiApiKey,
       );
 
-      // 3. Database தரவுகளையும் பயனர் கேள்வியையும் ஒன்றாக இணைத்து Prompt உருவாக்குதல்
       final prompt =
           """
       You are an expert Smart Water Tank Monitor AI Assistant. 
@@ -86,7 +80,7 @@ class _AIChatPageState extends State<AIChatPage> {
         isLoading = false;
       });
 
-      controller.clear(); // மெசேஜ் அனுப்பிய பின் text field-ஐ clear செய்ய
+      controller.clear();
     } catch (e) {
       setState(() {
         responseText = "Error connecting to Gemini or Database: $e";
@@ -195,8 +189,7 @@ class _AIChatPageState extends State<AIChatPage> {
                   Expanded(
                     child: TextField(
                       controller: controller,
-                      enabled:
-                          !isLoading, // லோடிங் ஆகும் போது டைப் செய்வதை தடுக்க
+                      enabled: !isLoading,
                       decoration: const InputDecoration(
                         hintText:
                             "Ask Gemini about water level, pH, or flow...",
